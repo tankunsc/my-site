@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tankun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    :root {
+      --bg: #f3ebff;
+      --surface: #ffffff;
+      --ink: #2a1f3d;
+      --accent: #7c3aed;
+      --line: #d9c8f7;
+      --glow: rgba(124, 58, 237, 0.35);
+      --bar-bg: rgba(243, 235, 255, 0.85);
+      --hero-1: #a78bfa;
+      --hero-2: #7c3aed;
+      --hero-3: #c026d3;
+    }
+    body.dark {
+      --bg: #000000;
+      --surface: #0b0612;
+      --ink: #f3e8ff;
+      --accent: #c15bff;
+      --line: #b026ff;
+      --glow: rgba(176, 38, 255, 0.75);
+      --bar-bg: rgba(0, 0, 0, 0.85);
+      --hero-1: #f0c6ff;
+      --hero-2: #c15bff;
+      --hero-3: #8b2bff;
+    }
+    body {
+      margin: 0;
+      font-family: "Prompt", Tahoma, sans-serif;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--ink);
+      transition: background 0.3s, color 0.3s;
+    }
+    main, footer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    section[id] { scroll-margin-top: 80px; }
+    h1, h2 { color: var(--accent); }
+    h2 { border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+    body.dark h2 { text-shadow: 0 0 10px var(--glow); }
+
+    /* ---------- Top header / navbar ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bar-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--line);
+      transition: background 0.3s, border-color 0.3s;
+    }
+    body.dark .topbar { box-shadow: 0 2px 16px var(--glow); }
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-family: "Orbitron", Impact, sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    body.dark .brand { text-shadow: 0 0 10px var(--glow); }
+    nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-left: auto;
+      margin-right: 8px;
+    }
+    nav a {
+      color: var(--ink);
+      padding: 6px 14px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    nav a:hover {
+      color: var(--accent);
+      border-color: var(--line);
+      background: var(--surface);
+    }
+    body.dark nav a:hover { box-shadow: 0 0 10px var(--glow); }
+
+    /* ---------- Hero / intro ---------- */
+    .hero {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 16px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at center, var(--glow) 0%, transparent 60%);
+    }
+    .hero h1 { margin: 0; line-height: 1; }
+    .hero-eyebrow {
+      display: block;
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      letter-spacing: 0.6em;
+      text-transform: uppercase;
+      color: var(--ink);
+      opacity: 0.8;
+      margin-bottom: 12px;
+      padding-left: 0.6em;
+    }
+    .hero-title {
+      display: block;
+      font-family: "Orbitron", Impact, "Arial Black", sans-serif;
+      font-weight: 900;
+      font-size: clamp(3.2rem, 17vw, 11rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--hero-1), var(--hero-2), var(--hero-3), var(--hero-1));
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px var(--glow));
+      animation: shine 6s linear infinite, float 4s ease-in-out infinite;
+    }
+    .hero-line {
+      width: min(520px, 70%);
+      height: 4px;
+      margin-top: 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--line), transparent);
+      box-shadow: 0 0 16px var(--glow);
+    }
+    @keyframes shine { to { background-position: 300% 0; } }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-title { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ---------- Content ---------- */
+    .card {
+      background: var(--surface);
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      transition: all 0.3s;
+    }
+    body.dark .card { box-shadow: 0 0 10px rgba(176, 38, 255, 0.25); }
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 600px) {
+      .cards { grid-template-columns: 1fr; }
+      .topbar-inner { flex-wrap: wrap; justify-content: center; }
+      nav { justify-content: center; margin: 0; }
+    }
+    .btn {
+      background: var(--accent);
+      color: var(--surface);
+      border: 1px solid var(--accent);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    body.dark .btn {
+      background: transparent;
+      color: var(--accent);
+      border-color: var(--line);
+      box-shadow: 0 0 10px var(--glow);
+    }
+    body.dark .btn:hover { background: var(--line); color: #000; }
+    .hidden { display: none; }
+
+    /* ---------- Why gaming cards ---------- */
+    #about .cards { counter-reset: why; }
+    .why-card {
+      counter-increment: why;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      padding: 34px 16px 24px;
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    }
+    .why-card::before {
+      content: "0" counter(why);
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .why-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, var(--hero-1), var(--hero-2), var(--hero-3));
+    }
+    .why-emoji { font-size: 2.6rem; line-height: 1.2; }
+    .why-card p { margin: 6px 0 0; opacity: 0.85; }
+    .why-card h3 {
+      margin: 6px 0 0;
+      font-size: 1.25rem;
+      line-height: 1.5;
+    }
+    .why-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 26px var(--glow);
+    }
+    .reveal { opacity: 0; }
+    .reveal.visible {
+      opacity: 1;
+      animation: rise 0.6s ease backwards;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(24px); }
+    }
+
+    /* ---------- CPS test ---------- */
+    .cps-card { max-width: 600px; margin: 0 auto; text-align: center; }
+    .cps-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cps-stat {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+    .cps-stat span { display: block; font-size: 0.8rem; opacity: 0.75; }
+    .cps-stat strong {
+      font-family: "Orbitron", Impact, sans-serif;
+      font-size: 1.4rem;
+      color: var(--accent);
+    }
+    .cps-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    #cpsBarFill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--hero-2), var(--hero-3));
+      box-shadow: 0 0 10px var(--glow);
+    }
+    .cps-pad {
+      width: 100%;
+      min-height: 190px;
+      border-radius: 16px;
+      border: 2px solid var(--line);
+      background: linear-gradient(135deg, var(--hero-2), var(--hero-3));
+      color: #fff;
+      font-family: "Orbitron", Impact, sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.1rem, 4vw, 1.6rem);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.06s, filter 0.2s;
+    }
+    .cps-pad:active { transform: scale(0.97); }
+    body.dark .cps-pad {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 0 20px var(--glow), inset 0 0 20px var(--glow);
+      text-shadow: 0 0 10px var(--glow);
+    }
+    .cps-pad.done { filter: grayscale(0.5); cursor: default; }
+    #cpsMsg { min-height: 1.6em; margin: 14px 0 10px; font-weight: 600; }
+    @media (max-width: 600px) {
+      .cps-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ---------- Section headings ---------- */
+    main section { margin-bottom: 40px; }
+    main h2::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 0.95em;
+      margin-right: 10px;
+      border-radius: 3px;
+      vertical-align: -0.12em;
+      background: linear-gradient(180deg, var(--hero-2), var(--hero-3));
+      box-shadow: 0 0 10px var(--glow);
+    }
+
+    /* ---------- Details ---------- */
+    #tips .cards { grid-template-columns: repeat(2, 1fr); }
+    .detail-card {
+      border-left: 4px solid var(--accent);
+      padding: 20px;
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    }
+    .detail-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 26px var(--glow);
+    }
+    .detail-icon {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      margin-bottom: 10px;
+    }
+    body.dark .detail-icon { box-shadow: 0 0 12px var(--glow); }
+    .detail-card h3 { margin: 0 0 6px; }
+    .detail-card p { margin: 0 0 8px; }
+    .chips span {
+      display: inline-block;
+      margin: 4px 6px 0 0;
+      padding: 2px 12px;
+      font-size: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--bg);
+    }
+    body.dark .chips span { box-shadow: 0 0 8px rgba(176, 38, 255, 0.35); }
+
+    /* ---------- Gallery ---------- */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .gallery { grid-template-columns: 1fr; } }
+    .photo-frame.missing {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 4 / 3;
+      background: var(--bg);
+      color: var(--accent);
+      font-family: "Orbitron", Impact, sans-serif;
+      font-weight: 800;
+    }
+    .photo-frame.missing::after { content: attr(data-name); }
+    .photo-card {
+      margin: 0;
+      width: 100%;
+      
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    body.dark .photo-card { box-shadow: 0 0 18px var(--glow); }
+    .photo-card:hover { transform: translateY(-5px); box-shadow: 0 14px 30px var(--glow); }
+    .photo-frame { overflow: hidden; }
+    .photo-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 0;
+      transition: transform 0.5s;
+    }
+    .photo-card:hover img { transform: scale(1.06); }
+    .photo-card figcaption {
+      padding: 12px 16px;
+      border-top: 2px solid var(--line);
+    }
+    .photo-card figcaption h3 { margin: 0; font-size: 1.1rem; }
+
+    /* ---------- FAQ ---------- */
+    #faq .cards { grid-template-columns: 1fr; }
+    .faq-card h3 { margin: 0 0 12px; }
+    .faq-card h3::before {
+      content: "Q";
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      margin-right: 10px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--hero-2), var(--hero-3));
+      color: #fff;
+      font-family: "Orbitron", Impact, sans-serif;
+      font-size: 0.9rem;
+      box-shadow: 0 0 10px var(--glow);
+    }
+    #faqAnswer, .faq-answer {
+      margin: 14px 0 0;
+      padding: 12px 16px;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      background: var(--bg);
+      animation: rise 0.4s ease;
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      max-width: none;
+      margin-top: 40px;
+      padding: 28px 16px;
+      text-align: center;
+      background: var(--surface);
+      border-top: 2px solid var(--line);
+    }
+    body.dark footer { box-shadow: 0 -2px 16px var(--glow); }
+    footer p { margin: 0 0 12px; }
+    .to-top {
+      display: inline-block;
+      padding: 4px 16px;
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .to-top:hover { background: var(--accent); color: var(--surface); }
+    body.dark .to-top:hover { background: var(--line); color: #000; box-shadow: 0 0 12px var(--glow); }
+
+    @media (max-width: 600px) {
+      #tips .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="dark">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#home">TANKUN</a>
+      <nav>
+        <a href="#about">Intro</a>
+        <a href="#tips">Details</a>
+        <a href="#cps">CPS</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <button id="themeBtn" class="btn">Dark Mode</button>
+    </div>
+  </header>
+  <section class="hero" id="home">
+    <h1>
+      <span class="hero-eyebrow">My Hobby</span>
+      <span class="hero-title">Gaming</span>
+    </h1>
+    <div class="hero-line"></div>
+  </section>
+  <main>
+    <section id="about">
+      <h2>Why gaming?</h2>
+      <div class="cards">
+        <article class="card why-card">
+          <div class="why-emoji">😻</div>
+          <h3>Cures boredom</h3>
+          <p>Always something fun to do, anytime.</p>
+        </article>
+        <article class="card why-card">
+          <div class="why-emoji">🐧</div>
+          <h3>Amazing games</h3>
+          <p>Great stories, worlds and challenges to explore.</p>
+        </article>
+        <article class="card why-card">
+          <div class="why-emoji">🐈</div>
+          <h3>Good friends and community</h3>
+          <p>Play together and meet people who love games too.</p>
+        </article>
+      </div>
+      
+    </section>
+    <section id="tips">
+      <h2>Gems 💎💎</h2>
+      <div class="cards">
+        <article class="card detail-card">
+          <div class="detail-icon">💎</div>
+          <h3>Hotel Architect</h3>
+          <p>My hidden gem, a game I think more people should try.</p>
+        </article>
+        <!-- EDIT ME: placeholder cards, change the text to your own -->
+        <article class="card detail-card">
+          <div class="detail-icon">🎮</div>
+          <h3>Favorite Genres</h3>
+          <p>The kinds of games I enjoy the most.</p>
+          <div class="chips"><span>Action</span><span>Adventure</span><span>Horror</span><span>Puzzle</span></div>
+        </article>
+        <article class="card detail-card">
+          <div class="detail-icon">🖥️</div>
+          <h3>My Setup</h3>
+          <p>The gear I play on.</p>
+          <div class="chips"><span>PC</span><span>Headphones</span><span>Keyboard &amp; Mouse</span></div>
+        </article>
+        <article class="card detail-card">
+          <div class="detail-icon">🏆</div>
+          <h3>Gaming Goals</h3>
+          <p>Finish my favorite games, rank up, and maybe make my own game one day.</p>
+        </article>
+      </div>
+    </section>
+    <section id="cps">
+      <h2>CPS Test</h2>
+      <div class="card cps-card">
+        <p>Click as fast as you can for 5 seconds. The timer starts on your first click!</p>
+        <div class="cps-stats">
+          <div class="cps-stat"><span>Time left</span><strong id="cpsTime">5.00</strong></div>
+          <div class="cps-stat"><span>Clicks</span><strong id="cpsClicks">0</strong></div>
+          <div class="cps-stat"><span>CPS</span><strong id="cpsScore">0.0</strong></div>
+          <div class="cps-stat"><span>Best</span><strong id="cpsBest">-</strong></div>
+        </div>
+        <div class="cps-bar"><div id="cpsBarFill"></div></div>
+        <button id="cpsPad" class="cps-pad" type="button">Click here to start</button>
+        <p id="cpsMsg" aria-live="polite"></p>
+        <button id="cpsReset" class="btn" type="button">Try again</button>
+      </div>
+    </section>
+    <section id="gallery">
+      <h2>รูปภาพ</h2>
+      <!-- EDIT ME: upload image1.png ... image6.png next to this file, and change the captions -->
+      <div class="gallery">
+        <figure class="photo-card">
+          <div class="photo-frame" data-name="image1.png"><img src="image1.png" alt="Gaming photo 1" width="480" onerror="this.style.display='none';this.parentNode.classList.add('missing')"></div>
+          <figcaption><h3>Photo 1</h3></figcaption>
+        </figure>
+        <figure class="photo-card">
+          <div class="photo-frame" data-name="image2.png"><img src="image2.png" alt="Gaming photo 2" width="480" onerror="this.style.display='none';this.parentNode.classList.add('missing')"></div>
+          <figcaption><h3>Photo 2</h3></figcaption>
+        </figure>
+        <figure class="photo-card">
+          <div class="photo-frame" data-name="image3.png"><img src="image3.png" alt="Gaming photo 3" width="480" onerror="this.style.display='none';this.parentNode.classList.add('missing')"></div>
+          <figcaption><h3>Photo 3</h3></figcaption>
+        </figure>
+        <figure class="photo-card">
+          <div class="photo-frame" data-name="image4.png"><img src="image4.png" alt="Gaming photo 4" width="480" onerror="this.style.display='none';this.parentNode.classList.add('missing')"></div>
+          <figcaption><h3>Photo 4</h3></figcaption>
+        </figure>
+        <figure class="photo-card">
+          <div class="photo-frame" data-name="image5.png"><img src="image5.png" alt="Gaming photo 5" width="480" onerror="this.style.display='none';this.parentNode.classList.add('missing')"></div>
+          <figcaption><h3>Photo 5</h3></figcaption>
+        </figure>
+        <figure class="photo-card">
+          <div class="photo-frame" data-name="image6.png"><img src="image6.png" alt="Gaming photo 6" width="480" onerror="this.style.display='none';this.parentNode.classList.add('missing')"></div>
+          <figcaption><h3>Photo 6</h3></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="faq">
+      <h2>FAQ</h2>
+      <div class="cards">
+        <!-- EDIT ME: placeholder questions -->
+        <article class="card faq-card">
+          <h3>Do I need an expensive PC to play games?</h3>
+          <button class="btn faq-toggle" type="button" aria-expanded="false">Show answer</button>
+          <p class="hidden faq-answer">No. Many great games run well on a normal laptop or even a phone.</p>
+        </article>
+        <article class="card faq-card">
+          <h3>What game should a beginner start with?</h3>
+          <button class="btn faq-toggle" type="button" aria-expanded="false">Show answer</button>
+          <p class="hidden faq-answer">Pick a genre you like, then ask friends which game they enjoy the most.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>จัดทำโดย นาย ณภัทร ชัยกมลภัทร ม.4/1 เลขที่ 10</p>
+    <a class="to-top" href="#home">↑ Back to top</a>
+  </footer>
+  <script>
+    const themeBtn = document.querySelector("#themeBtn");
+    function updateThemeLabel() {
+      themeBtn.textContent = document.body.classList.contains("dark") ? "Light Mode" : "Dark Mode";
+    }
+    try {
+      if (localStorage.getItem("theme") === "light") document.body.classList.remove("dark");
+    } catch (e) {}
+    updateThemeLabel();
+    themeBtn.addEventListener("click", function () {
+      document.body.classList.toggle("dark");
+      updateThemeLabel();
+      try {
+        localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+      } catch (e) {}
+    });
+
+    // ----- reveal animation for "Why gaming?" cards -----
+    const whyCards = document.querySelectorAll(".why-card, .detail-card, .photo-card, .faq-card");
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.2 });
+      whyCards.forEach(function (card, i) {
+        card.classList.add("reveal");
+        card.style.animationDelay = (Array.prototype.indexOf.call(card.parentElement.children, card) * 150) + "ms";
+        revealObserver.observe(card);
+      });
+    }
+
+    // ----- CPS test (5 seconds) -----
+    const CPS_DURATION = 5000;
+    const cpsPad = document.querySelector("#cpsPad");
+    const cpsReset = document.querySelector("#cpsReset");
+    const cpsTime = document.querySelector("#cpsTime");
+    const cpsClicks = document.querySelector("#cpsClicks");
+    const cpsScore = document.querySelector("#cpsScore");
+    const cpsBest = document.querySelector("#cpsBest");
+    const cpsMsg = document.querySelector("#cpsMsg");
+    const cpsBarFill = document.querySelector("#cpsBarFill");
+    let cpsState = "idle";
+    let cpsCount = 0;
+    let cpsStart = 0;
+    let cpsTimer = null;
+    let cpsBestValue = 0;
+    try {
+      cpsBestValue = Number(localStorage.getItem("cpsBest")) || 0;
+    } catch (e) {}
+    if (cpsBestValue > 0) cpsBest.textContent = cpsBestValue.toFixed(1);
+
+    function cpsRank(cps) {
+      if (cps < 3) return "Warming up 🐢";
+      if (cps < 5) return "Casual gamer 🎮";
+      if (cps < 7) return "Fast fingers ⚡";
+      if (cps < 9) return "Pro clicker 🔥";
+      return "Legendary speed 👑";
+    }
+    function cpsFinish() {
+      clearInterval(cpsTimer);
+      cpsState = "done";
+      const cps = cpsCount / (CPS_DURATION / 1000);
+      cpsTime.textContent = "0.00";
+      cpsBarFill.style.width = "0%";
+      cpsScore.textContent = cps.toFixed(1);
+      cpsPad.textContent = "Time's up!";
+      cpsPad.classList.add("done");
+      let msg = cpsCount + " clicks in 5 seconds = " + cps.toFixed(1) + " CPS. " + cpsRank(cps);
+      if (cps > cpsBestValue) {
+        cpsBestValue = cps;
+        cpsBest.textContent = cps.toFixed(1);
+        msg += " New best!";
+        try {
+          localStorage.setItem("cpsBest", String(cps));
+        } catch (e) {}
+      }
+      cpsMsg.textContent = msg;
+    }
+    function cpsTick() {
+      const elapsed = performance.now() - cpsStart;
+      if (elapsed >= CPS_DURATION) {
+        cpsFinish();
+        return;
+      }
+      cpsTime.textContent = ((CPS_DURATION - elapsed) / 1000).toFixed(2);
+      cpsBarFill.style.width = ((CPS_DURATION - elapsed) / CPS_DURATION * 100) + "%";
+    }
+    function cpsResetAll() {
+      clearInterval(cpsTimer);
+      cpsState = "idle";
+      cpsCount = 0;
+      cpsTime.textContent = "5.00";
+      cpsClicks.textContent = "0";
+      cpsScore.textContent = "0.0";
+      cpsBarFill.style.width = "100%";
+      cpsPad.textContent = "Click here to start";
+      cpsPad.classList.remove("done");
+      cpsMsg.textContent = "";
+    }
+    cpsPad.addEventListener("click", function () {
+      if (cpsState === "done") return;
+      if (cpsState === "idle") {
+        cpsState = "running";
+        cpsCount = 0;
+        cpsStart = performance.now();
+        cpsTimer = setInterval(cpsTick, 30);
+        cpsPad.textContent = "CLICK! CLICK! CLICK!";
+      } else if (performance.now() - cpsStart >= CPS_DURATION) {
+        cpsFinish();
+        return;
+      }
+      cpsCount++;
+      cpsClicks.textContent = cpsCount;
+      cpsScore.textContent = (cpsCount / ((performance.now() - cpsStart) / 1000 || 1)).toFixed(1);
+    });
+    cpsReset.addEventListener("click", cpsResetAll);
+
+    // ----- extra FAQ items -----
+    document.querySelectorAll(".faq-toggle").forEach(function (btn) {
+      const answer = btn.nextElementSibling;
+      btn.addEventListener("click", function () {
+        const isHidden = answer.classList.toggle("hidden");
+        btn.setAttribute("aria-expanded", String(!isHidden));
+        btn.textContent = isHidden ? "Show answer" : "Hide answer";
+      });
+    });
+  </script>
+</body>
+</html>
