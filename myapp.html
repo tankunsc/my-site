@@ -94,7 +94,7 @@
     <ul id="bookList"></ul>
   </div>
   <br><br>
-  <h1>ณภัทร ชัยกมลภัทร ม.4/1 เลขที่ 10</h1>
+  <h1>จัดทำโดย ณภัทร ชัยกมลภัทร ม.4/1 เลขที่ 10</h1>
 
   <script>
     const DEFAULT_COLOR = "#2563eb";
@@ -117,8 +117,6 @@
     const listEmpty = document.querySelector("#listEmpty");
     const bookList = document.querySelector("#bookList");
 
-    // เปลี่ยนสีธีม: สีที่เลือกใช้กับตัวหนังสือหัวข้อ ปุ่ม และแถบความคืบหน้า
-    // ส่วนพื้นหลังใช้สีเดียวกันแต่อ่อนลง เพื่อให้ตัวหนังสืออ่านง่าย
     function toHex(n) {
       let h = n.toString(16);
       if (h.length < 2) {
@@ -142,7 +140,6 @@
       }
     }
 
-    // แสดงสรุปผล: อ่านค่าจาก localStorage แล้วอัปเดตตัวเลข แถบ ข้อความ และรายการ
     function showSummary() {
       const goal = Number(localStorage.getItem("goalMinutes")) || 0;
       const total = Number(localStorage.getItem("totalMinutes")) || 0;
@@ -175,7 +172,6 @@
         lastText.textContent = "ล่าสุด: ยังไม่มีการบันทึก";
       }
 
-      // รายการหนังสือ (ใหม่สุดอยู่บนสุด)
       bookList.textContent = "";
       if (log.length === 0) {
         listEmpty.style.display = "block";
@@ -195,7 +191,6 @@
       }
     }
 
-    // ตอนเปิดหน้า: ดึงข้อมูลที่เคยบันทึกไว้ (ถ้ายังไม่เคยบันทึก จะได้ null)
     const savedName = localStorage.getItem("nickname");
     const savedColor = localStorage.getItem("themeColor");
     const savedGoal = localStorage.getItem("goalMinutes");
@@ -212,12 +207,10 @@
     }
     showSummary();
 
-    // เลือกสีแล้วเปลี่ยนธีมทันที (ต้องกดบันทึกถึงจะจำสีไว้)
     colorInput.addEventListener("input", function () {
       applyTheme(colorInput.value);
     });
 
-    // ตอนกดบันทึก: เก็บค่าลง localStorage
     document.querySelector("#saveBtn").addEventListener("click", function () {
       localStorage.setItem("nickname", nameInput.value);
       localStorage.setItem("themeColor", colorInput.value);
@@ -239,7 +232,6 @@
       showSummary();
     });
 
-    // ตอนกดล้าง: ลบข้อมูลออก
     document.querySelector("#clearBtn").addEventListener("click", function () {
       localStorage.removeItem("nickname");
       localStorage.removeItem("themeColor");
@@ -257,7 +249,6 @@
       showSummary();
     });
 
-    // ตอนกดบันทึกการอ่าน: ตรวจข้อมูล บวกนาทีเข้ายอดรวม แล้วเก็บลง localStorage
     submitBtn.addEventListener("click", function () {
       const name = bookName.value.trim();
       const minutes = Number(minutesInput.value);
