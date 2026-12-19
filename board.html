@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1800AD">
+  <script>
+    // set the theme before the page draws, so there is no white flash in dark mode
+    (function () {
+      var theme = "light";
+      try {
+        theme = localStorage.getItem("theme");
+      } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = "light";               // light mode is the default
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <title>กระดานของ Tankun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #1800AD;
+      --accent: #1800AD;
+      --primary-soft: #E8E4FF;
+      --bg: #EEF2FB;
+      --card: #FFFFFF;
+      --text: #1D1B33;
+      --muted: #6B7280;
+      --line: #E5E7EB;
+      --surface2: #F1F2F8;
+      --pill-bg: #F7F8FC;
+      --pill-hover: #FFFFFF;
+      --own: #FFFBE6;
+      --input-bg: #FFFFFF;
+      --hover: rgba(0,0,0,.06);
+      --sk1: #E3E7F3;
+      --sk2: #F3F5FB;
+      --danger: #B3261E;
+      --danger-bg: #FDECEA;
+      --danger-border: #F2B8B5;
+      --danger-text: #7A1913;
+      --ok: #137333;
+      --ok-bg: #E6F4EA;
+      --warn: #8A5A00;
+      --warn-bg: #FFF4D6;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --primary: #4535D6;
+      --accent: #A99CFF;
+      --primary-soft: #2B2660;
+      --bg: #0E0F1F;
+      --card: #1A1B2E;
+      --text: #ECECF5;
+      --muted: #9A9DB5;
+      --line: #2E3050;
+      --surface2: #262843;
+      --pill-bg: #20223A;
+      --pill-hover: #2C2E4D;
+      --own: #26241A;
+      --input-bg: #121328;
+      --hover: rgba(255,255,255,.08);
+      --sk1: #1F2140;
+      --sk2: #2B2D52;
+      --danger: #FF8A80;
+      --danger-bg: #3A1A1D;
+      --danger-border: #7A2E2A;
+      --danger-text: #FFB4AB;
+      --ok: #81C995;
+      --ok-bg: #14301E;
+      --warn: #FFD666;
+      --warn-bg: #3A2F10;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Prompt", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .hidden { display: none !important; }
+    button { font: inherit; cursor: pointer; }
+    input, textarea { font: inherit; color: inherit; }
+
+    /* ---------- top bar ---------- */
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--primary); color: white; box-shadow: 0 2px 10px rgba(24,0,173,.35); }
+    .topbar-inner { max-width: 600px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo { width: 38px; height: 38px; border-radius: 12px; background: #FFD84D; color: #1800AD; display: grid; place-items: center; font-weight: 600; font-size: 1.2rem; flex: none; transform: rotate(-6deg); }
+    .brand h1 { margin: 0; font-size: 1.15rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { margin: 0; font-size: 0.75rem; opacity: .8; }
+    .chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.14); border-radius: 999px; padding: 4px 6px 4px 4px; }
+    .chip-name { font-size: 0.85rem; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip button { border: 0; background: rgba(255,255,255,.2); color: white; border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; }
+    .chip button:hover { background: rgba(255,255,255,.35); }
+
+    main { max-width: 600px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--card); border-radius: 16px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(20,20,60,.1); }
+
+    /* ---------- avatar + badges ---------- */
+    .avatar { width: 38px; height: 38px; border-radius: 50%; color: white; display: grid; place-items: center; font-weight: 600; flex: none; }
+    .chip .avatar { width: 28px; height: 28px; font-size: 0.85rem; }
+    .badge { background: linear-gradient(135deg, #7B2FF7, #F107A3); color: white; font-size: 0.65rem; font-weight: 600; letter-spacing: .5px; padding: 1px 7px; border-radius: 999px; }
+    .you { background: var(--primary-soft); color: var(--accent); font-size: 0.65rem; padding: 1px 7px; border-radius: 999px; }
+
+    /* ---------- login card ---------- */
+    .tabs { display: flex; background: var(--surface2); border-radius: 12px; padding: 4px; margin-bottom: 12px; }
+    .tabs button { flex: 1; border: 0; background: none; padding: 7px; border-radius: 9px; color: var(--muted); font-weight: 500; transition: background .2s, color .2s; }
+    .tabs button.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+    .auth-title { margin: 0 0 2px; font-size: 1.1rem; }
+    .auth-sub { margin: 0 0 12px; color: var(--muted); font-size: 0.85rem; }
+    .field { position: relative; margin-bottom: 10px; }
+    .field input { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--input-bg); outline: none; transition: border-color .15s, box-shadow .15s; }
+    .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .field .eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); font-size: 0.8rem; padding: 4px 6px; }
+    .btn-primary { width: 100%; border: 0; background: var(--primary); color: white; border-radius: 12px; padding: 10px; font-weight: 500; transition: transform .1s, opacity .2s, box-shadow .2s; box-shadow: 0 4px 12px rgba(24,0,173,.3); }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary:active:not(:disabled) { transform: scale(.98); }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+    .auth-note { margin: 10px 0 0; color: var(--muted); font-size: 0.8rem; text-align: center; }
+
+    /* the big red warning inside the login card */
+    .form-error { display: flex; gap: 10px; align-items: flex-start; background: var(--danger-bg); border: 1.5px solid var(--danger-border); border-left: 6px solid var(--danger); color: var(--danger); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; animation: slideDown .25s ease; }
+    .form-error .icon { font-size: 1.4rem; line-height: 1.2; }
+    .form-error strong { display: block; font-size: 1rem; }
+    .form-error span { font-size: 0.85rem; color: var(--danger-text); }
+    .form-error a { color: var(--accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
+    .shake { animation: shake .45s; }
+
+    /* ---------- composer ---------- */
+    .composer { display: flex; gap: 10px; }
+    .composer-main { flex: 1; min-width: 0; }
+    .composer textarea { width: 100%; border: 0; resize: none; outline: none; background: transparent; min-height: 48px; max-height: 160px; padding: 6px 0; }
+    .composer-foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
+    .counter { color: var(--muted); font-size: 0.8rem; }
+    .counter.near { color: var(--danger); font-weight: 500; }
+    .composer .btn-primary { width: auto; padding: 6px 20px; }
+
+    /* ---------- feed ---------- */
+    .feed-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 4px 6px; color: var(--muted); font-size: 0.9rem; }
+    .feed-head button { border: 0; background: none; color: var(--accent); font-weight: 500; }
+    .feed-head button.spin span { display: inline-block; animation: spin .8s linear infinite; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    .msg { margin: 12px 0; transition: opacity .25s, transform .25s; }
+    .msg.own { background: var(--own); }
+    .msg.enter { animation: fadeUp .4s ease both; }
+    .leaving { opacity: 0; transform: translateX(24px) scale(.97); }
+    .msg-head { display: flex; align-items: center; gap: 10px; }
+    .name-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .author { font-weight: 600; }
+    .meta, .time { color: var(--muted); font-size: 0.78rem; }
+    .content { margin: 10px 0 8px; word-break: break-word; white-space: pre-wrap; }
+
+    /* reactions = round emoji pills */
+    .react-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pill { border: 1.5px solid var(--line); background: var(--pill-bg); border-radius: 999px; padding: 2px 11px; display: flex; align-items: center; gap: 5px; transition: transform .12s, background .15s, border-color .15s; }
+    .pill:hover { transform: translateY(-2px); background: var(--pill-hover); }
+    .pill:active { transform: scale(.94); }
+    .pill .count { font-size: 0.85rem; color: var(--muted); min-width: 0.6em; }
+    .pill.mine { background: var(--primary-soft); border-color: var(--accent); }
+    .pill.mine .count { color: var(--accent); font-weight: 600; }
+    .pill.pop .emoji { display: inline-block; animation: pop .35s ease; }
+    .spacer { flex: 1; }
+    .act { border: 0; background: none; color: var(--muted); font-size: 0.82rem; padding: 4px 6px; border-radius: 8px; }
+    .act:hover { background: var(--hover); }
+    .act.del { color: var(--danger); }
+    .act.armed { background: var(--danger); color: white; animation: pop .25s ease; }
+
+    /* comments = a separate text row, NOT a pill */
+    .cmt-toggle { width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 2px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--accent); font-weight: 500; font-size: 0.88rem; text-align: left; }
+    .cmt-toggle:hover { text-decoration: underline; }
+    .cmt-toggle .chev { margin-left: auto; transition: transform .25s; }
+    .cmt-toggle.open .chev { transform: rotate(180deg); }
+    .comments { padding-top: 6px; }
+    .comments.expand { animation: fadeDown .3s ease both; }
+    .comment { display: flex; gap: 8px; margin: 8px 0; align-items: flex-start; }
+    .comment .avatar { width: 28px; height: 28px; font-size: 0.8rem; margin-top: 2px; }
+    .comment.leaving { opacity: 0; transform: translateX(16px); transition: .25s; }
+    .bubble { background: var(--surface2); border-radius: 4px 14px 14px 14px; padding: 6px 12px; min-width: 0; }
+    .bubble .content { margin: 2px 0 0; font-size: 0.92rem; }
+    .link-del { border: 0; background: none; color: var(--danger); font-size: 0.75rem; padding: 2px 4px; align-self: center; }
+    .link-del.armed { background: var(--danger); color: white; border-radius: 8px; }
+    .comment-form { display: flex; gap: 6px; margin-top: 8px; }
+    .comment-form input { flex: 1; min-width: 0; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 14px; outline: none; background: var(--input-bg); }
+    .comment-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .comment-form button { border: 0; background: var(--primary); color: white; border-radius: 999px; width: 38px; flex: none; }
+    .login-hint { color: var(--muted); font-size: 0.85rem; margin: 8px 0 2px; }
+    .login-hint a { color: var(--accent); cursor: pointer; font-weight: 500; }
+
+    /* edit box */
+    .edit-box { margin: 10px 0 8px; }
+    .edit-box textarea { width: 100%; border: 1.5px solid var(--accent); border-radius: 12px; padding: 8px 12px; resize: vertical; min-height: 60px; outline: none; background: var(--input-bg); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .edit-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+    .edit-actions button { border: 0; border-radius: 10px; padding: 4px 14px; background: var(--surface2); color: var(--text); }
+    .edit-actions .save { background: var(--primary); color: white; }
+
+    /* empty state + loading skeleton */
+    .empty { text-align: center; color: var(--muted); padding: 32px 16px; }
+    .empty .big { font-size: 2.4rem; }
+    .skeleton { height: 96px; margin: 12px 0; border-radius: 16px; background: linear-gradient(90deg, var(--sk1) 25%, var(--sk2) 50%, var(--sk1) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 24px 16px 40px; }
+    footer b { color: var(--accent); }
+
+
+    /* ---------- dark / light switch (sun and moon) ---------- */
+    .top-right { display: flex; align-items: center; gap: 10px; }
+    .theme-btn { position: relative; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.16); padding: 0; overflow: hidden; transition: background .2s, transform .15s; }
+    .theme-btn:hover { background: rgba(255,255,255,.28); }
+    .theme-btn:active { transform: scale(.9); }
+    .theme-btn svg { position: absolute; inset: 9px; width: 22px; height: 22px; transition: transform .6s cubic-bezier(.3,1.5,.5,1), opacity .35s; }
+    .theme-btn .sun { color: #FFD84D; transform: rotate(0) scale(1); opacity: 1; }
+    .theme-btn .moon { color: #FFF3B0; transform: rotate(-120deg) scale(.2); opacity: 0; }
+    :root[data-theme="dark"] .theme-btn .sun { transform: rotate(120deg) scale(.2); opacity: 0; }
+    :root[data-theme="dark"] .theme-btn .moon { transform: rotate(0) scale(1); opacity: 1; }
+    .sun .rays { transform-box: fill-box; transform-origin: center; animation: spin 14s linear infinite; }
+    .moon .star { fill: #FFF3B0; animation: twinkle 2s ease-in-out infinite; }
+    .moon .s2 { animation-delay: .7s; }
+    .moon .s3 { animation-delay: 1.3s; }
+    .theme-fade, .theme-fade * { transition: background-color .4s, color .4s, border-color .4s !important; }
+
+    /* ---------- toasts ---------- */
+    #toasts { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 420px); }
+    .toast { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-weight: 500; animation: slideDown .3s ease; border-left: 6px solid; }
+    .toast.error { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+    .toast.success { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .toast.warn { background: var(--warn-bg); color: var(--warn); border-color: #E3A008; }
+    .toast.out { opacity: 0; transform: translateY(-10px); transition: .25s; }
+    .toast-text { flex: 1; font-size: 0.92rem; }
+    .toast-close { border: 0; background: none; color: inherit; opacity: .6; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.6); } 100% { transform: scale(1); } }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes twinkle { 0%,100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
+    .moon .star { transform-box: fill-box; transform-origin: center; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">T</div>
+        <div>
+          <h1>กระดานของ Tankun</h1>
+          <p>มีอะไรก็โพสต์ได้เลย</p>
+        </div>
+      </div>
+      <div class="top-right">
+        <button id="themeBtn" class="theme-btn" type="button" aria-label="สลับโหมดมืด/สว่าง" title="สลับโหมดมืด/สว่าง">
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" fill="currentColor"/>
+            <g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="4.5" x2="12" y2="2"/><line x1="17.3" y1="6.7" x2="19.1" y2="4.9"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="6.7" y1="17.3" x2="4.9" y2="19.1"/><line x1="4.5" y1="12" x2="2" y2="12"/><line x1="6.7" y1="6.7" x2="4.9" y2="4.9"/></g>
+          </svg>
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>
+            <circle class="star s1" cx="18.5" cy="5" r="1.1"/>
+            <circle class="star s2" cx="21" cy="9.5" r="0.8"/>
+            <circle class="star s3" cx="15" cy="2.8" r="0.7"/>
+          </svg>
+        </button>
+        <div id="userChip"></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toasts"></div>
+
+  <main>
+    <!-- shown when logged out -->
+    <section id="authCard" class="card hidden">
+      <div class="tabs">
+        <button type="button" id="tabLogin" class="active">เข้าสู่ระบบ</button>
+        <button type="button" id="tabSignup">สมัครสมาชิก</button>
+      </div>
+      <h2 class="auth-title" id="authTitle">ยินดีต้อนรับกลับมา</h2>
+      <p class="auth-sub" id="authSub">ล็อกอินเพื่อโพสต์ กดรีแอคชัน และคอมเมนต์</p>
+
+      <div id="formError" class="form-error hidden" role="alert"></div>
+
+      <form id="authForm" novalidate>
+        <div class="field">
+          <input id="usernameInput" type="text" placeholder="ชื่อผู้ใช้ (a-z, 0-9, _)" maxlength="20" autocomplete="username">
+        </div>
+        <div class="field">
+          <input id="passwordInput" type="password" placeholder="รหัสผ่าน (6 ตัวขึ้นไป)" autocomplete="current-password">
+          <button type="button" class="eye" id="eyeBtn">แสดง</button>
+        </div>
+        <button type="submit" id="authSubmit" class="btn-primary">เข้าสู่ระบบ</button>
+      </form>
+      <p class="auth-note">ไม่ต้องล็อกอินก็อ่านข้อความได้</p>
+    </section>
+
+    <!-- shown when logged in -->
+    <section id="composer" class="card composer hidden">
+      <div id="composerAvatar"></div>
+      <div class="composer-main">
+        <textarea id="contentInput" rows="2" maxlength="200" placeholder="อยากบอกอะไรเพื่อน ๆ"></textarea>
+        <div class="composer-foot">
+          <span class="counter" id="counter">0/200</span>
+          <button id="postBtn" class="btn-primary" disabled>โพสต์</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="feed-head">
+      <span id="count">&nbsp;</span>
+      <button id="refreshBtn"><span>⟳</span> รีเฟรช</button>
+    </div>
+    <ul id="list"></ul>
+  </main>
+
+  <footer>
+    จัดทำโดย <b>ณภัทร ชัยกมลภัทร ม.4/1 เลขที่ 10</b>
+  </footer>
+
+  <script>
+    // 1) Connection details (same as the lab)
+    const SUPABASE_URL = "https://eahzrknietddrceqlcex.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_VQmFcIDFuerPHKSmedo7HA_g51T2F_V";
+
+    // Supabase Auth wants an email, so we turn the username into a fake one.
+    // Users never see it. If sign up says "email invalid", try changing this domain.
+    const FAKE_DOMAIN = "@board-user.com";
+
+    // "kind" must match the list in schema.sql
+    const REACTIONS = [
+      { kind: "heart", emoji: "❤️" },
+      { kind: "laugh", emoji: "😂" },
+      { kind: "thumb", emoji: "👍" },
+      { kind: "wow",   emoji: "😮" }
+    ];
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ---------- page elements ----------
+    const list = document.querySelector("#list");
+    const authCard = document.querySelector("#authCard");
+    const composer = document.querySelector("#composer");
+    const userChip = document.querySelector("#userChip");
+    const toasts = document.querySelector("#toasts");
+    const formError = document.querySelector("#formError");
+    const usernameInput = document.querySelector("#usernameInput");
+    const passwordInput = document.querySelector("#passwordInput");
+    const contentInput = document.querySelector("#contentInput");
+    const counter = document.querySelector("#counter");
+    const postBtn = document.querySelector("#postBtn");
+    const refreshBtn = document.querySelector("#refreshBtn");
+
+    // ---------- dark / light mode ----------
+    function applyTheme(theme, animate) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (animate && !reduce) {
+        document.documentElement.classList.add("theme-fade");
+        setTimeout(function () { document.documentElement.classList.remove("theme-fade"); }, 500);
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#4535D6" : "#1800AD");
+      try {
+        localStorage.setItem("theme", theme);
+      } catch (e) {}
+    }
+
+    document.querySelector("#themeBtn").addEventListener("click", function () {
+      const now = document.documentElement.getAttribute("data-theme");
+      applyTheme(now === "dark" ? "light" : "dark", true);
+    });
+
+    // ---------- app state ----------
+    let me = null;                      // logged in user, or null
+    let isAdmin = false;
+    let adminIds = new Set();           // user ids that are admins
+    let messages = [];
+    let reactions = [];
+    let comments = [];
+    let loading = true;
+    let loadError = "";
+    let authMode = "login";             // "login" or "signup"
+    let openComments = new Set();       // message ids with the comment section open
+    let drafts = {};                    // unsent comment text, by message id
+    let editingId = null;               // message being edited
+    let editDraft = "";
+    let seenIds = new Set();            // messages already drawn (so only new ones animate)
+    let justOpened = null;              // message whose comments just opened (for animation)
+    let justPopped = "";                // "messageId:kind" of the reaction just clicked
+    let focusCommentId = null;          // which comment box to focus after drawing
+    let busy = new Set();               // reactions being saved right now
+
+    // ---------- small helpers ----------
+
+    // make an element (textContent keeps user text safe from HTML injection)
+    function make(tag, className, text) {
+      const e = document.createElement(tag);
+      if (className) e.className = className;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    function sleep(ms) {
+      return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+
+    function pad(n) {
+      return n < 10 ? "0" + n : "" + n;
+    }
+
+    // coloured circle with the first letter of the name
+    function makeAvatar(name) {
+      const a = make("span", "avatar", (name || "?").charAt(0).toUpperCase());
+      let hue = 0;
+      for (let i = 0; i < (name || "").length; i++) {
+        hue = (hue * 31 + name.charCodeAt(i)) % 360;
+      }
+      a.style.background = "hsl(" + hue + " 60% 45%)";
+      return a;
+    }
+
+    // "เมื่อกี้", "5 นาทีที่แล้ว", "3 ชม.ที่แล้ว", "เมื่อวาน 19.11 น.", "12 พ.ย. 19.11 น."
+    function formatTime(iso) {
+      const d = new Date(iso);
+      const now = new Date();
+      const seconds = (now - d) / 1000;
+      const clock = pad(d.getHours()) + "." + pad(d.getMinutes()) + " น.";
+
+      if (seconds < 60) {
+        return "เมื่อกี้";
+      }
+      if (seconds < 3600) {
+        return Math.floor(seconds / 60) + " นาทีที่แล้ว";
+      }
+      if (d.toDateString() === now.toDateString()) {
+        return Math.floor(seconds / 3600) + " ชม.ที่แล้ว";
+      }
+
+      const yesterday = new Date(now);
+      yesterday.setDate(now.getDate() - 1);
+      if (d.toDateString() === yesterday.toDateString()) {
+        return "เมื่อวาน " + clock;
+      }
+
+      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      let text = d.getDate() + " " + months[d.getMonth()];
+      if (d.getFullYear() !== now.getFullYear()) {
+        text = text + " " + (d.getFullYear() + 543);   // Buddhist year
+      }
+      return text + " " + clock;
+    }
+
+    // a <span> that remembers its timestamp so we can refresh "5 minutes ago"
+    function timeSpan(iso) {
+      const s = make("span", "time", formatTime(iso));
+      s.dataset.time = iso;
+      s.title = new Date(iso).toLocaleString("th-TH");
+      return s;
+    }
+
+    setInterval(function () {
+      for (const s of document.querySelectorAll(".time[data-time]")) {
+        s.textContent = formatTime(s.dataset.time);
+      }
+    }, 30000);
+
+    // when you come back to the tab, get fresh data
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) loadAll();
+    });
+
+    // ---------- toasts (popup messages) ----------
+
+    function dismissToast(t) {
+      t.classList.add("out");
+      setTimeout(function () { t.remove(); }, 250);
+    }
+
+    // kind = "error" (red), "success" (green) or "warn" (yellow)
+    function showToast(text, kind) {
+      const icons = { error: "⚠️", success: "✅", warn: "🔒" };
+      const t = make("div", "toast " + kind);
+      t.appendChild(make("span", "", icons[kind]));
+      t.appendChild(make("span", "toast-text", text));
+      const close = make("button", "toast-close", "✕");
+      close.addEventListener("click", function () { dismissToast(t); });
+      t.appendChild(close);
+      toasts.appendChild(t);
+      setTimeout(function () { dismissToast(t); }, kind === "error" ? 7000 : 3500);
+    }
+
+    // ---------- login / sign up ----------
+
+    function shake(el) {
+      el.classList.remove("shake");
+      void el.offsetWidth;                 // restart the animation
+      el.classList.add("shake");
+    }
+
+    // big red box inside the login card: a bold title + a small hint (hint can be empty)
+    function showFormError(title, hint, actionText) {
+      formError.innerHTML = "";
+      formError.appendChild(make("div", "icon", "🚫"));
+
+      const body = make("div");
+      body.appendChild(make("strong", "", title));
+      if (hint) {
+        const span = make("span", "", hint + " ");
+        if (actionText) {
+          const link = make("a", "", actionText);
+          link.addEventListener("click", function () { setAuthMode("signup"); });
+          span.appendChild(link);
+        }
+        body.appendChild(span);
+      }
+      formError.appendChild(body);
+
+      formError.classList.remove("hidden");
+      shake(authCard);
+    }
+
+    function hideFormError() {
+      formError.classList.add("hidden");
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      hideFormError();
+      document.querySelector("#tabLogin").classList.toggle("active", mode === "login");
+      document.querySelector("#tabSignup").classList.toggle("active", mode === "signup");
+
+      if (mode === "login") {
+        document.querySelector("#authTitle").textContent = "ยินดีต้อนรับกลับมา";
+        document.querySelector("#authSub").textContent = "ล็อกอินเพื่อโพสต์ กดรีแอคชัน และคอมเมนต์";
+        document.querySelector("#authSubmit").textContent = "เข้าสู่ระบบ";
+        passwordInput.autocomplete = "current-password";
+      } else {
+        document.querySelector("#authTitle").textContent = "สร้างบัญชีใหม่";
+        document.querySelector("#authSub").textContent = "ตั้งชื่อผู้ใช้กับรหัสผ่าน แค่นี้ก็เข้าห้องได้เลย";
+        document.querySelector("#authSubmit").textContent = "สมัครสมาชิก";
+        passwordInput.autocomplete = "new-password";
+      }
+    }
+
+    document.querySelector("#tabLogin").addEventListener("click", function () { setAuthMode("login"); });
+    document.querySelector("#tabSignup").addEventListener("click", function () { setAuthMode("signup"); });
+
+    document.querySelector("#eyeBtn").addEventListener("click", function () {
+      const hidden = passwordInput.type === "password";
+      passwordInput.type = hidden ? "text" : "password";
+      this.textContent = hidden ? "ซ่อน" : "แสดง";
+    });
+
+    document.querySelector("#authForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      hideFormError();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+        showFormError("ชื่อผู้ใช้ไม่ถูกต้อง", "ต้องยาว 3-20 ตัว ใช้ได้เฉพาะ a-z, 0-9 และ _");
+        usernameInput.focus();
+        return;
+      }
+      if (password.length < 6) {
+        showFormError("รหัสผ่านสั้นเกินไป", "ต้องมีอย่างน้อย 6 ตัว");
+        passwordInput.focus();
+        return;
+      }
+
+      const submit = document.querySelector("#authSubmit");
+      submit.disabled = true;
+      submit.textContent = "กำลังดำเนินการ...";
+
+      const email = username.toLowerCase() + FAKE_DOMAIN;
+      let error = null;
+      let session = null;
+
+      if (authMode === "login") {
+        const res = await db.auth.signInWithPassword({ email: email, password: password });
+        error = res.error;
+        session = res.data ? res.data.session : null;
+      } else {
+        const res = await db.auth.signUp({
+          email: email,
+          password: password,
+          options: { data: { username: username } }   // saved with the account, used as the display name
+        });
+        error = res.error;
+        session = res.data ? res.data.session : null;
+      }
+
+      submit.disabled = false;
+      submit.textContent = authMode === "login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก";
+
+      if (error) {
+        const msg = (error.message || "").toLowerCase();
+        if (authMode === "login" && msg.includes("not confirmed")) {
+          showFormError("บัญชียังไม่ถูกยืนยัน", "ต้องปิด Confirm email ใน Supabase ก่อน");
+        } else if (authMode === "login") {
+          showFormError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง", "ยังไม่มีบัญชี?", "สมัครสมาชิกเลย");
+        } else if (msg.includes("already") || error.code === "user_already_exists") {
+          showFormError("ชื่อนี้มีคนใช้แล้ว", "ลองชื่ออื่น หรือถ้าเป็นบัญชีของคุณให้ไปที่แท็บเข้าสู่ระบบ");
+        } else {
+          showFormError("ทำรายการไม่สำเร็จ", error.message);
+        }
+        return;
+      }
+
+      if (session === null) {
+        // happens when "Confirm email" is still ON in Supabase
+        showFormError("สมัครแล้ว แต่ยังเข้าระบบไม่ได้", "ต้องปิด Confirm email ใน Supabase ก่อน");
+        return;
+      }
+
+      passwordInput.value = "";
+      showToast(authMode === "login" ? "ยินดีต้อนรับกลับมา " + username : "สมัครสำเร็จ ยินดีต้อนรับ " + username, "success");
+    });
+
+    // runs at page load and again on every login / logout
+    db.auth.onAuthStateChange(function (event, session) {
+      me = session ? session.user : null;
+      if (me === null) {
+        isAdmin = false;
+        editingId = null;
+      }
+      drawUserArea();
+
+      // setTimeout avoids calling the database inside this callback directly
+      setTimeout(loadAll, 0);
+    });
+
+    function myName() {
+      if (me && me.user_metadata && me.user_metadata.username) {
+        return me.user_metadata.username;
+      }
+      return "user";
+    }
+
+    // top-right chip + switch between login card and composer
+    function drawUserArea() {
+      authCard.classList.toggle("hidden", me !== null);
+      composer.classList.toggle("hidden", me === null);
+      userChip.innerHTML = "";
+
+      if (me === null) return;
+
+      const chip = make("div", "chip");
+      chip.appendChild(makeAvatar(myName()));
+      chip.appendChild(make("span", "chip-name", myName()));
+      if (isAdmin) {
+        chip.appendChild(make("span", "badge", "ADMIN"));
+      }
+      const out = make("button", "", "ออก");
+      out.addEventListener("click", async function () {
+        await db.auth.signOut();
+        showToast("ออกจากระบบแล้ว", "success");
+      });
+      chip.appendChild(out);
+      userChip.appendChild(chip);
+
+      const av = document.querySelector("#composerAvatar");
+      av.innerHTML = "";
+      av.appendChild(makeAvatar(myName()));
+    }
+
+    // tell logged-out visitors to log in, and point at the login card
+    function needLogin(what) {
+      showToast("ล็อกอินก่อนถึงจะ" + what + "ได้", "warn");
+      authCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      shake(authCard);
+    }
+
+    // ---------- reading ----------
+
+    async function loadAll() {
+      refreshBtn.classList.add("spin");
+
+      const results = await Promise.all([
+        db.from("messages").select("*").order("created_at", { ascending: false }),
+        db.from("reactions").select("*"),
+        db.from("comments").select("*").order("created_at", { ascending: true }),
+        db.rpc("admin_ids")
+      ]);
+      const msgRes = results[0];
+      const reactRes = results[1];
+      const commentRes = results[2];
+      const adminRes = results[3];
+
+      refreshBtn.classList.remove("spin");
+      loading = false;
+
+      if (msgRes.error) {
+        loadError = "โหลดข้อความไม่สำเร็จ: " + msgRes.error.message;
+        showToast(loadError, "error");
+        render();
+        return;
+      }
+      if (reactRes.error || commentRes.error) {
+        const err = reactRes.error || commentRes.error;
+        loadError = "โหลดไม่สำเร็จ (รัน schema.sql ใน Supabase แล้วหรือยัง?): " + err.message;
+        showToast(loadError, "error");
+        render();
+        return;
+      }
+
+      loadError = "";
+      messages = msgRes.data;
+      reactions = reactRes.data;
+      comments = commentRes.data;
+      adminIds = new Set(adminRes.error ? [] : adminRes.data);
+      isAdmin = me !== null && adminIds.has(me.id);
+
+      drawUserArea();
+      render();
+    }
+
+    document.querySelector("#refreshBtn").addEventListener("click", loadAll);
+
+    // ---------- drawing ----------
+
+    // you can delete your own things; admins can delete anything
+    function canDelete(ownerId) {
+      if (me === null) return false;
+      return ownerId === me.id || isAdmin;
+    }
+
+    // a delete button that needs 2 clicks (first click asks, second click does it)
+    function makeDeleteButton(label, className, onConfirm) {
+      const btn = make("button", className, label);
+      let armed = false;
+      btn.addEventListener("click", function () {
+        if (!armed) {
+          armed = true;
+          btn.classList.add("armed");
+          btn.textContent = "กดอีกครั้งเพื่อลบ";
+          setTimeout(function () {
+            armed = false;
+            btn.classList.remove("armed");
+            btn.textContent = label;
+          }, 3000);
+          return;
+        }
+        onConfirm();
+      });
+      return btn;
+    }
+
+    function render() {
+      list.innerHTML = "";
+      const countEl = document.querySelector("#count");
+
+      if (loading) {
+        countEl.textContent = "กำลังโหลด...";
+        for (let i = 0; i < 3; i++) list.appendChild(make("li", "skeleton"));
+        return;
+      }
+
+      if (loadError !== "") {
+        countEl.textContent = "";
+        const box = make("li", "empty card");
+        box.appendChild(make("div", "big", "😵"));
+        box.appendChild(make("div", "", loadError));
+        list.appendChild(box);
+        return;
+      }
+
+      countEl.textContent = "ข้อความทั้งหมด " + messages.length + " ข้อความ";
+
+      if (messages.length === 0) {
+        const box = make("li", "empty");
+        box.appendChild(make("div", "big", "📝"));
+        box.appendChild(make("div", "", "ยังไม่มีข้อความ มาเป็นคนแรกที่โพสต์สิ!"));
+        list.appendChild(box);
+        return;
+      }
+
+      messages.forEach(function (msg, index) {
+        list.appendChild(drawMessage(msg, index));
+      });
+
+      // remember what we drew so that only brand-new messages animate next time
+      for (const msg of messages) seenIds.add(msg.id);
+      justOpened = null;
+      justPopped = "";
+
+      if (focusCommentId !== null) {
+        const box = document.querySelector('[data-cinput="' + focusCommentId + '"]');
+        if (box) box.focus();
+        focusCommentId = null;
+      }
+    }
+
+    function drawMessage(msg, index) {
+      const li = make("li", "msg card");
+      if (!seenIds.has(msg.id)) {
+        li.classList.add("enter");
+        li.style.animationDelay = Math.min(index, 6) * 60 + "ms";
+      }
+      const isMine = me !== null && msg.user_id === me.id;
+      if (isMine) li.classList.add("own");
+
+      // header: avatar, name, badges, time
+      const head = make("div", "msg-head");
+      head.appendChild(makeAvatar(msg.name));
+      const who = make("div");
+      const nameLine = make("div", "name-line");
+      nameLine.appendChild(make("span", "author", msg.name));
+      if (adminIds.has(msg.user_id)) nameLine.appendChild(make("span", "badge", "ADMIN"));
+      if (isMine) nameLine.appendChild(make("span", "you", "คุณ"));
+      who.appendChild(nameLine);
+      const meta = make("div", "meta");
+      meta.appendChild(timeSpan(msg.created_at));
+      if (msg.edited_at) meta.appendChild(make("span", "", " · แก้ไขแล้ว"));
+      who.appendChild(meta);
+      head.appendChild(who);
+      li.appendChild(head);
+
+      // body (or the edit box)
+      if (editingId === msg.id) {
+        li.appendChild(makeEditBox(msg));
+      } else {
+        li.appendChild(make("div", "content", msg.content));
+      }
+
+      // reactions (left) and edit / delete (right)
+      const row = make("div", "react-row");
+      for (const r of REACTIONS) {
+        let count = 0;
+        let mine = false;
+        for (const x of reactions) {
+          if (x.message_id === msg.id && x.kind === r.kind) {
+            count = count + 1;
+            if (me !== null && x.user_id === me.id) mine = true;
+          }
+        }
+        const pill = make("button", "pill" + (mine ? " mine" : ""));
+        if (justPopped === msg.id + ":" + r.kind) pill.classList.add("pop");
+        pill.appendChild(make("span", "emoji", r.emoji));
+        pill.appendChild(make("span", "count", count > 0 ? String(count) : ""));
+        pill.addEventListener("click", function () {
+          toggleReaction(msg, r.kind);
+        });
+        row.appendChild(pill);
+      }
+      row.appendChild(make("span", "spacer"));
+
+      if (isMine && editingId !== msg.id) {
+        const editBtn = make("button", "act", "✏️ แก้ไข");
+        editBtn.addEventListener("click", function () {
+          editingId = msg.id;
+          editDraft = msg.content;
+          render();
+        });
+        row.appendChild(editBtn);
+      }
+      if (canDelete(msg.user_id)) {
+        const label = isMine ? "🗑️ ลบ" : "🛡️ ลบ (แอดมิน)";
+        row.appendChild(makeDeleteButton(label, "act del", function () {
+          removeMessage(msg, li);
+        }));
+      }
+      li.appendChild(row);
+
+      // comments: a plain text row, clearly different from the reaction pills
+      const myComments = comments.filter(function (c) { return c.message_id === msg.id; });
+      const isOpen = openComments.has(msg.id);
+      let label = "เขียนความคิดเห็น";
+      if (isOpen) {
+        label = "ซ่อนความคิดเห็น";
+      } else if (myComments.length > 0) {
+        label = "ดูความคิดเห็น " + myComments.length + " รายการ";
+      }
+      const toggle = make("button", "cmt-toggle" + (isOpen ? " open" : ""));
+      toggle.appendChild(make("span", "", "💬 " + label));
+      toggle.appendChild(make("span", "chev", "▾"));
+      toggle.addEventListener("click", function () {
+        if (isOpen) {
+          openComments.delete(msg.id);
+        } else {
+          openComments.add(msg.id);
+          justOpened = msg.id;
+          focusCommentId = me !== null ? msg.id : null;
+        }
+        render();
+      });
+      li.appendChild(toggle);
+
+      if (isOpen) {
+        li.appendChild(makeCommentSection(msg, myComments));
+      }
+      return li;
+    }
+
+    function makeEditBox(msg) {
+      const box = make("div", "edit-box");
+      const ta = make("textarea");
+      ta.maxLength = 200;
+      ta.value = editDraft;
+      ta.addEventListener("input", function () { editDraft = ta.value; });
+      ta.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          saveEdit(msg);
+        }
+        if (e.key === "Escape") {
+          editingId = null;
+          render();
+        }
+      });
+      box.appendChild(ta);
+
+      const actions = make("div", "edit-actions");
+      const cancel = make("button", "", "ยกเลิก");
+      cancel.addEventListener("click", function () {
+        editingId = null;
+        render();
+      });
+      const save = make("button", "save", "บันทึก");
+      save.addEventListener("click", function () { saveEdit(msg); });
+      actions.appendChild(cancel);
+      actions.appendChild(save);
+      box.appendChild(actions);
+
+      setTimeout(function () { ta.focus(); }, 0);
+      return box;
+    }
+
+    function makeCommentSection(msg, myComments) {
+      const box = make("div", "comments");
+      if (justOpened === msg.id) box.classList.add("expand");
+
+      for (const c of myComments) {
+        const row = make("div", "comment");
+        row.appendChild(makeAvatar(c.name));
+
+        const bubble = make("div", "bubble");
+        const top = make("div", "name-line");
+        top.appendChild(make("span", "author", c.name));
+        if (adminIds.has(c.user_id)) top.appendChild(make("span", "badge", "ADMIN"));
+        top.appendChild(timeSpan(c.created_at));
+        bubble.appendChild(top);
+        bubble.appendChild(make("div", "content", c.content));
+        row.appendChild(bubble);
+
+        if (canDelete(c.user_id)) {
+          row.appendChild(makeDeleteButton("ลบ", "link-del", function () {
+            removeComment(c, row);
+          }));
+        }
+        box.appendChild(row);
+      }
+
+      if (me !== null) {
+        const form = make("div", "comment-form");
+        const input = make("input");
+        input.placeholder = "เขียนความคิดเห็น...";
+        input.maxLength = 200;
+        input.value = drafts[msg.id] || "";
+        input.dataset.cinput = msg.id;
+        input.addEventListener("input", function () { drafts[msg.id] = input.value; });
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") addComment(msg);
+        });
+        const send = make("button", "", "➤");
+        send.title = "ส่ง";
+        send.addEventListener("click", function () { addComment(msg); });
+        form.appendChild(input);
+        form.appendChild(send);
+        box.appendChild(form);
+      } else {
+        const hint = make("div", "login-hint", "ต้อง ");
+        const link = make("a", "", "ล็อกอิน");
+        link.addEventListener("click", function () { needLogin("เขียนความคิดเห็น"); });
+        hint.appendChild(link);
+        hint.appendChild(document.createTextNode(" ก่อนถึงจะเขียนความคิดเห็นได้"));
+        box.appendChild(hint);
+      }
+      return box;
+    }
+
+    // ---------- writing ----------
+
+    function updateComposer() {
+      const length = contentInput.value.length;
+      counter.textContent = length + "/200";
+      counter.classList.toggle("near", length >= 180);
+      postBtn.disabled = contentInput.value.trim() === "";
+      contentInput.style.height = "auto";
+      contentInput.style.height = Math.min(contentInput.scrollHeight, 160) + "px";
+    }
+
+    contentInput.addEventListener("input", updateComposer);
+    contentInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        postMessage();
+      }
+    });
+    postBtn.addEventListener("click", postMessage);
+
+    async function postMessage() {
+      const content = contentInput.value.trim();
+      if (content === "") return;
+
+      postBtn.disabled = true;
+      // name and user_id are filled in by the database from your login
+      const { data, error } = await db.from("messages").insert({ content: content }).select().single();
+
+      if (error) {
+        showToast("โพสต์ไม่สำเร็จ: " + error.message, "error");
+        updateComposer();
+        return;
+      }
+      contentInput.value = "";
+      updateComposer();
+      messages.unshift(data);
+      render();
+    }
+
+    // click a reaction to add it, click again to take it back (1 of each kind per person)
+    async function toggleReaction(msg, kind) {
+      if (me === null) {
+        needLogin("กดรีแอคชัน");
+        return;
+      }
+      const key = msg.id + ":" + kind;
+      if (busy.has(key)) return;          // ignore double clicks while saving
+      busy.add(key);
+
+      const index = reactions.findIndex(function (x) {
+        return x.message_id === msg.id && x.user_id === me.id && x.kind === kind;
+      });
+
+      // update the screen first so it feels instant, then save
+      let error = null;
+      if (index >= 0) {
+        reactions.splice(index, 1);
+        render();
+        const res = await db.from("reactions").delete()
+          .eq("message_id", msg.id).eq("user_id", me.id).eq("kind", kind);
+        error = res.error;
+      } else {
+        reactions.push({ message_id: msg.id, user_id: me.id, kind: kind });
+        justPopped = key;
+        render();
+        const res = await db.from("reactions").insert({ message_id: msg.id, kind: kind });
+        error = res.error;
+      }
+      busy.delete(key);
+
+      // 23505 = duplicate (safe to ignore)
+      if (error && error.code !== "23505") {
+        showToast("กดรีแอคชันไม่สำเร็จ: " + error.message, "error");
+        loadAll();                        // put the screen back to the real data
+      }
+    }
+
+    async function saveEdit(msg) {
+      const content = editDraft.trim();
+      if (content === "") {
+        showToast("ข้อความห้ามว่างนะ", "warn");
+        return;
+      }
+      if (content === msg.content) {
+        editingId = null;
+        render();
+        return;
+      }
+
+      // UPDATE: change the text of this message
+      const { data, error } = await db.from("messages").update({ content: content }).eq("id", msg.id).select();
+
+      if (error || data.length === 0) {
+        showToast("แก้ไขไม่สำเร็จ: " + (error ? error.message : "ไม่มีสิทธิ์แก้ข้อความนี้"), "error");
+        return;
+      }
+      const i = messages.findIndex(function (m) { return m.id === msg.id; });
+      messages[i] = data[0];
+      editingId = null;
+      render();
+      showToast("แก้ไขข้อความแล้ว", "success");
+    }
+
+    async function removeMessage(msg, li) {
+      li.classList.add("leaving");
+      await sleep(250);
+
+      // DELETE: .select() gives back the deleted rows, so we can tell if the database allowed it
+      const { data, error } = await db.from("messages").delete().eq("id", msg.id).select();
+
+      if (error || data.length === 0) {
+        showToast("ลบไม่สำเร็จ: " + (error ? error.message : "ไม่มีสิทธิ์ลบข้อความนี้"), "error");
+        loadAll();
+        return;
+      }
+      messages = messages.filter(function (m) { return m.id !== msg.id; });
+      reactions = reactions.filter(function (x) { return x.message_id !== msg.id; });
+      comments = comments.filter(function (c) { return c.message_id !== msg.id; });
+      render();
+      showToast("ลบข้อความแล้ว", "success");
+    }
+
+    async function addComment(msg) {
+      const content = (drafts[msg.id] || "").trim();
+      if (content === "") return;
+
+      const { data, error } = await db.from("comments").insert({ message_id: msg.id, content: content }).select().single();
+
+      if (error) {
+        showToast("ส่งความคิดเห็นไม่สำเร็จ: " + error.message, "error");
+        return;
+      }
+      drafts[msg.id] = "";
+      comments.push(data);
+      focusCommentId = msg.id;
+      render();
+    }
+
+    async function removeComment(c, row) {
+      row.classList.add("leaving");
+      await sleep(250);
+
+      const { data, error } = await db.from("comments").delete().eq("id", c.id).select();
+
+      if (error || data.length === 0) {
+        showToast("ลบความคิดเห็นไม่สำเร็จ: " + (error ? error.message : "ไม่มีสิทธิ์ลบ"), "error");
+        loadAll();
+        return;
+      }
+      comments = comments.filter(function (x) { return x.id !== c.id; });
+      render();
+    }
+
+    render();   // draws the loading skeleton until the first loadAll finishes
+  </script>
+</body>
+</html>
